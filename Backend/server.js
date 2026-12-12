@@ -1,6 +1,6 @@
 
 // server.js
-
+import cors from 'cors';
 import express from 'express';
 import dotenv from 'dotenv';
 import connectDB from './config/db.js';
@@ -17,6 +17,14 @@ import errorHandler from './middleware/errorMiddleware.js';
 dotenv.config();
 
 const app = express();
+
+
+// CORS middleware
+app.use(cors({
+  origin: 'https://urlcraft-studio.netlify.app',
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'x-auth-token']
+}));
 
 // Body parser middleware
 app.use(express.json());
