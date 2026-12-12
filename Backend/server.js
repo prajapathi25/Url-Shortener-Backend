@@ -1,3 +1,4 @@
+
 // server.js
 
 import express from 'express';
@@ -10,12 +11,10 @@ import indexRoutes from './routes/index.js';
 import authRoutes from './routes/auth.js';
 import linkRoutes from './routes/links.js';
 
-// --- CHANGE 1: Import the new error handler ---
+// Error handler
 import errorHandler from './middleware/errorMiddleware.js';
 
 dotenv.config();
-
-connectDB();
 
 const app = express();
 
@@ -28,11 +27,24 @@ app.use('/', indexRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/links', linkRoutes);
 
-// --- CHANGE 2: Add the error handler middleware ---
-// This MUST be the last piece of middleware in the chain.
-// Express knows it's an error handler because of its 4 arguments.
+// Error handler (must be last)
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+// Start server only after MongoDB connects
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+
+  } catch (error) {
+    console.error('Failed to start server:', error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
